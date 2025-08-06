@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>modul_praktikum_aslab</title>
+  <style>
+    /* Dari sini */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  height: 100vh;
+  font-family: sans-serif;
+  margin-top: 20px;
+  }
+
+   .main {
+  padding: 60px 20px 20px 20px;  /* kurangi jarak dari header */
+  flex-grow: 1;
+  margin-left: 0px;
+  transition: margin-left 0.4s ease;
+}
+
+
+    .toggle-btn {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 1000;
+      background-color: #333;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 4px;
+    }
+
+    .sidebar {
+      width: 220px;
+      background-color: #333;
+      height: 100vh;
+      color: white;
+      padding-top: 60px;
+      position: fixed;
+      left: -220px;
+      top: 0;
+      bottom: 0;
+      transition: left 0.4s ease;
+      z-index: 1001;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      animation: fadeIn 0.8s ease-in;
+    }
+
+    .sidebar a {
+      display: block;
+      color: white;
+      text-decoration: none;
+      padding: 15px 20px;
+      transition: background 0.3s;
+    }
+
+    .sidebar a:hover {
+      background-color: #575757;
+    }
+
+    .logout-btn {
+      margin-top: 30px;
+      display: block;
+      text-align: center;
+      color: red;
+      font-weight: bold;
+      cursor: pointer;
+    }
+   .page-header {
+    left: 0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+
+.header-right {
+  margin-left: auto;
+}
+
+.logout-header-btn {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logout-header-btn:hover {
+  background-color: darkred;
+}
+
+.header-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.toggle-btn {
+  position: relative;
+  top: 0;
+  left: 0;
+  font-size: 24px;
+  cursor: pointer;
+  background-color: #444;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+.page-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1100; /* DIBUAT LEBIH TINGGI DARI SEMUANYA */
+  background-color: #333;
+  color: white;
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  height: 60px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar {
+  z-index: 1001;
+}
+
+.sidebar-logo {
+  width: 120px;       /* Atur lebar sesuai kebutuhan */
+  margin: 20px auto;  /* Tengah */
+  display: block;
+  filter: drop-shadow(0 0 2px white);
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(3px);
+  display: none;
+  z-index: 1000;
+}
+
+.overlay.active {
+  display: block;
+}
+
+.main.blurred {
+  filter: blur(3px);
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
+}
+/* Sampai ini */
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .search-container {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .search-container input {
+      flex: 1;
+      padding: 8px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .module-list button {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 18px;
+      border-radius: 10px;
+      border: 1px solid #888;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .module-list button:hover {
+      background-color: #f0f0f0;
+    }
+
+</style>
+</head>
+<body>
+
+<!-- Header atas -->
+<header class="page-header">
+  <div class="header-left">
+    <div class="toggle-btn" onclick="toggleSidebar()">☰</div>
+    <span id="header-username" style="font-size: 18px; font-weight: bold;"></span>
+  </div>
+  <div class="header-right">
+    <button class="logout-header-btn" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <img src="gambar_web/logo putih.png" alt="Logo FISLAB" class="sidebar-logo" />
+  <a href="dasbor_aslab.html">Dasbor Pengumuman</a>
+  <a href="#">Modul Praktikum</a>
+  <a href="modul_praktikum_aslab.html">Briefing Praktikum</a>
+  <a href="#">Jadwal Praktikum</a>
+  <a href="#">Penilaian Praktikan</a>
+</div>
+
+<!-- Tambahkan ini di <body>, tepat setelah sidebar, animasi sidebar -->
+<div class="overlay" id="overlay"></div>
+
+<!-- margin di body utama -->
+<div class="main" id="main-content">
+  
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Cari modul... 🔍" />
+  </div>
+
+  <div class="module-list" id="moduleList">
+    <button onclick="window.open('https:', '_blank')"> Modul 1</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 2</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 3</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 4</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 5</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 6</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 7</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 8</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 9</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 10</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 11</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 12</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 13</button>
+    <button onclick="window.open('https:', '_blank')"> Modul 14</button>
+    
+  </div>
+
+</div>
+
+<script>
+  // copas ini
+   // Animasi 
+     function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const main = document.getElementById('main-content');
+
+    sidebar.classList.toggle('active');
+    overlay.classList.toggle('active');
+    main.classList.toggle('blurred');
+    main.classList.toggle('shifted');
+  }
+
+    // Tutup sidebar jika overlay diklik
+  document.getElementById('overlay').addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('active');
+    document.getElementById('overlay').classList.remove('active');
+    document.getElementById('main-content').classList.remove('blurred');
+    document.getElementById('main-content').classList.remove('shifted');
+  });
+
+  // Tombol Logout
+    function logout() {
+      localStorage.clear();
+      window.location.href = 'loginpage.html';
+    }
+    // sampai ini
+  
+      const searchInput = document.getElementById('searchInput');
+    const moduleList = document.getElementById('moduleList');
+
+    searchInput.addEventListener('keyup', function () {
+      const query = this.value.toLowerCase();
+      const buttons = moduleList.querySelectorAll('button');
+
+      buttons.forEach(btn => {
+        const text = btn.textContent.toLowerCase();
+        btn.style.display = text.includes(query) ? 'block' : 'none';
+      });
+    });
+</script>
+</body>

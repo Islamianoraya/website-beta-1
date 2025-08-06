@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tes Ambil Nilai dari Google Sheet (tanpa localStorage)</title>
+<style>
+  body{font-family:Arial, sans-serif; margin:20px;}
+  .penilaian-container{display:flex;flex-direction:column;gap:14px;margin-bottom:24px;}
+  .nilai-card{
+    display:flex;justify-content:space-between;align-items:center;
+    background:#f1f1f1;border-radius:10px;padding:16px 20px;
+    box-shadow:0 2px 5px rgba(0,0,0,.08);
+  }
+  .nilai-card h3{margin:0 0 4px 0}
+  .nilai{font-size:28px;font-weight:bold;cursor:pointer}
+  .nilai-box{
+    background:#f3f3f3;border-radius:10px;padding:24px 20px;text-align:center;
+    font-size:20px;font-weight:600;
+  }
+
+  /* Modal */
+  .modal{display:none;position:fixed;z-index:9999;inset:0;background:rgba(0,0,0,.5);}
+  .modal-content{
+    background:#fff;border-radius:10px;max-width:420px;width:90%;
+    margin:60px auto;padding:20px 24px;max-height:80vh;overflow:auto;
+  }
+  .close-btn{float:right;font-size:24px;cursor:pointer;color:#888;}
+  .close-btn:hover{color:#000;}
+  ul.list-nilai{list-style:none;padding:0;margin:12px 0;}
+  ul.list-nilai li{
+    display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee;
+  }
+  .total-box{text-align:right;font-weight:bold;margin-top:10px;font-size:18px;}
+</style>
+</head>
+<body>
+
+<h2>Tes Spreadsheet → Web (tanpa login)</h2>
+
+<div class="penilaian-container"></div>
+
+<div class="nilai-box">
+  Rata-rata Nilai Praktikum: <span id="avg-nilai">0</span>
+</div>
+
+<!-- Modal Detail -->
+<div id="nilaiModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="tutupModal()">&times;</span>
+    <h3>Detail Penilaian</h3>
+    <ul class="list-nilai" id="detail-list"></ul>
+    <div class="total-box">
+      Total Nilai: <span id="nilai-total">0</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// =====================================
+// 1) GANTI NRP DI SINI UNTUK NGETES
+// =====================================
+const NRP = '5001231091'; // <-- ubah ke NRP yang ada di sheet kamu
+
+// URL opensheet (pakai elk.sh lebih cepat)
+// URL opensheet (pakai elk.sh lebih cepat)
+const SHEET_URL = 'https://opensheet.elk.sh/12nqBm_hFFSwKPVupTKQckyxuAELfAhxuIiHmdzTNnIk/Sheet2';
+
+// Mapping kolom di spreadsheet -> label yg akan ditampilkan di modal
+const DETAIL_COLS = [
+  ['Tepat Waktu (5)', 'Tepat Waktu'],
+  ['Pre-Test (10)', 'Pre-Test'],
+  ['Keaktifan (5)', 'Keaktifan'],
+  ['Use Tools (5)', 'Use Tools'],
+  ['Teamwork (5)', 'Teamwork'],
+  ['Clean (5)', 'Clean'],
+  ['Cover (1)', 'Cover'],
+  ['Latbel (3)', 'Latbel'],
+  ['Tujuan (1)', 'Tujuan'],
+  ['Daster (10)', 'Dasar Teori'],
+  ['Alat (2)', 'Alat'],
+  ['Skema (1)', 'Skema'],
+  ['Langkah (2)', 'Langkah'],
+  ['Dalir (2)', 'Dalir'],
+  ['TP (5)', 'TP'],
+  ['AD (2)', 'AD'],
+  ['AP (4)', 'AP'],
+  ['Grafik (4)', 'Grafik'],
+  ['Pembahasan (10)', 'Pembahasan'],
+  ['Kesim (5)', 'Kesimpulan'],
+  ['Ralat (5)', 'Ralat'],
+  ['Abstrak (3)', 'Abstrak'],
+  ['Format & dafpus (5)', 'Format & DAFPU'],
+];
+
+const container = document.querySelector('.penilaian-container');
+const avgSpan   = document.getElementById('avg-nilai');
+
+fetch(SHEET_URL)
+  .then(r => r.json())
+  .then(rows => {
+    // DEBUG: lihat kolom apa saja
+    console.log('Sample row:', rows[0]);
+
+    // Filter berdasarkan NRP yang kita set di atas
+    const myRows = rows.filter(r => (r.NRP || '').trim() === NRP.trim());
+
+    if (myRows.length === 0) {
+      container.innerHTML = '<p>Tidak ada data untuk NRP ini.</p>';
+      return;
+    }
+
+    let totalAll = 0;
+
+    myRows.forEach(r => {
+      const total = Number(r.TOTAL || 0);
+      totalAll += total;
+
+      const card = document.createElement('div');
+      card.className = 'nilai-card';
+      card.innerHTML = `
+        <div class="kiri">
+          <h3>${r.Praktikum || '(Tanpa judul)'}</h3>
+          <p>${r.Nama || ''}</p>
+        </div>
+        <div class="kanan">
+          <span class="nilai">${total}</span>
+        </div>
+      `;
+
+      // klik nilai -> modal
+      card.querySelector('.nilai').addEventListener('click', () => {
+        bukaModalDetail(r);
+      });
+
+      container.appendChild(card);
+    });
+
+    const avg = (totalAll / myRows.length).toFixed(2);
+    avgSpan.textContent = avg;
+  })
+  .catch(err => {
+    console.error(err);
+    container.innerHTML = '<p>Gagal mengambil data dari spreadsheet.</p>';
+  });
+
+// ===== Modal =====
+function bukaModalDetail(row) {
+  const list = document.getElementById('detail-list');
+  list.innerHTML = '';
+
+  DETAIL_COLS.forEach(([key, label]) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>${label}</span> <span>${row[key] || 0}</span>`;
+    list.appendChild(li);
+  });
+
+  document.getElementById('nilai-total').textContent = row.TOTAL || 0;
+  document.getElementById('nilaiModal').style.display = 'block';
+}
+
+function tutupModal() {
+  document.getElementById('nilaiModal').style.display = 'none';
+}
+</script>
+</body>
+</html>
